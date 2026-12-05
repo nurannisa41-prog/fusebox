@@ -2,6 +2,19 @@
 // a sequence of [word, col, row, dir] placements that wins under rules.js
 // (replayed by the build-time checker; an unsolvable board is a defect).
 // dir: 'H' = across (right), 'V' = down.
+// Par is the verified solution length: the fewest words we can prove.
+export function parOf(board) {
+  return board.solution.length;
+}
+
+// Star grade for a won board: par or better earns 3 stars, one word
+// over par earns 2, anything else that still closes the circuit earns 1.
+export function starsFor(board, wordsUsed) {
+  const par = parOf(board);
+  if (wordsUsed <= par) return 3;
+  if (wordsUsed <= par + 1) return 2;
+  return 1;
+}
 export const BOARDS = [
   {
     id: 1,

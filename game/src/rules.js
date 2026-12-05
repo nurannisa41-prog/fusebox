@@ -125,7 +125,7 @@ export function applyPlacement(game, word, c, r, dir) {
   game.heat = Math.max(0, game.heat + heatDelta);
   game.volts += volts;
   game.wordsUsed += 1;
-  const entry = { word, volts, heatDelta, scorches: scorches.length, relays: relaysHit.length };
+  const entry = { word, volts, heatDelta, scorches: scorches.length, relays: relaysHit.length, cells };
   game.log.push(entry);
   if (game.heat >= HEAT_LIMIT) game.status = 'meltdown';
   else if (game.grounded && game.relaysLit.size === game.board.relays.length) game.status = 'won';

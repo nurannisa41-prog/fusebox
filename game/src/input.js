@@ -1,5 +1,5 @@
 // FUSEBOX input: keyboard typing, peg clicks, chassis buttons.
-import { ui, trySolder, startBoard } from './state.js';
+import { ui, trySolder, startBoard, replayBoard, restartShift, undo, hint, campaignTotals } from './state.js';
 import { render } from './render.js';
 import { sfx, setMuted } from './audio.js';
 
@@ -21,7 +21,11 @@ export function bindInput() {
       return;
     }
     if (ui.game.status !== 'playing') return;
-    if (/^[a-zA-Z]$/.test(ev.key)) {
+    if (ev.ctrlKey && (ev.key === 'z' || ev.key === 'Z')) {
+      ev.preventDefault();
+      if (undo()) sfx.anchor(); else sfx.error();
+      render();
+    } else if (/^[a-zA-Z]$/.test(ev.key)) {
       if (ui.typed.length < 7) {
         ui.typed += ev.key.toUpperCase();
         sfx.key();
@@ -56,6 +60,16 @@ export function bindInput() {
   document.getElementById('solder-btn').addEventListener('click', () => {
     if (ui.game.status === 'playing') afterSolder(trySolder());
   });
+  document.getElementById('hint-btn').addEventListener('click', () => {
+    if (ui.game.status !== 'playing') return;
+    if (hint()) sfx.anchor(); else sfx.error();
+    render();
+  });
+  document.getElementById('undo-btn').addEventListener('click', () => {
+    if (ui.game.status !== 'playing') return;
+    if (undo()) sfx.anchor(); else sfx.error();
+    render();
+  });
   document.getElementById('dir-toggle').addEventListener('click', () => {
     ui.dir = ui.dir === 'H' ? 'V' : 'H';
     sfx.anchor();
@@ -70,11 +84,12 @@ export function bindInput() {
     render();
   });
   document.getElementById('next-btn').addEventListener('click', () => {
-    startBoard(ui.boardIndex + 1);
+    if (campaignTotals().complete) restartShift();
+    else startBoard(ui.boardIndex + 1);
     render();
   });
   document.getElementById('replay-btn').addEventListener('click', () => {
-    startBoard(ui.boardIndex);
+    replayBoard();
     render();
   });
   document.getElementById('sound-btn').addEventListener('click', (ev) => {

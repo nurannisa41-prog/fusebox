@@ -3,29 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FUSEBOX — wire the board with words</title>
+<title>FUSEBOX — solder words to wire LIVE to GROUND</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-board="1">
 <div class="bezel">
   <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
 
   <header class="topbar">
     <div class="brand">
       <div class="logo">⚡ FUSEBOX</div>
-      <div class="tagline">WIRE THE BOARD WITH WORDS</div>
+      <div class="tagline">VOWELS CONDUCT · CONSONANTS HEAT</div>
     </div>
     <div class="hud">
       <div class="hud-box relays">
         <div class="leds"><span class="led"></span><span class="led"></span><span class="led"></span></div>
         <div id="relay-count" class="hud-label">RELAYS 0/3</div>
       </div>
-      <div class="hud-box"><div id="words-left" class="hud-value">WORDS LEFT 6/6</div><div class="hud-label">WORD SPOOL</div></div>
+      <div class="hud-box"><div id="words-left" class="hud-value">6/6</div><div class="hud-label">WORDS LEFT</div></div>
+      <div class="hud-box par-box"><div id="par-value" class="hud-value">PAR 3</div><div id="par-stars" class="hud-label">★★★ TARGET</div></div>
       <div class="hud-box"><div id="volts" class="hud-value">0V</div><div class="hud-label">CURRENT</div></div>
       <div class="hud-box"><div id="score" class="hud-value">— PTS</div><div class="hud-label">SCORE</div></div>
     </div>
     <div class="top-actions">
       <div id="board-name" class="board-name">BOARD 01 · FIRST LIGHT</div>
+      <div class="board-strip" aria-label="boards">
+        <span class="board-chip active">01 FIRST LIGHT</span>
+        <span class="board-chip">02 RIVER WORKS</span>
+        <span class="board-chip">03 SIGNAL HILL</span>
+      </div>
       <div class="top-btns">
         <button type="button" id="howto-btn" class="chassis-btn">HOW TO PLAY</button>
         <button type="button" id="sound-btn" class="chassis-btn">SOUND ON</button>
@@ -37,23 +43,18 @@
     <aside class="chassis-left">
       <div class="meter">
         <div class="meter-title">BOARD HEAT</div>
-        <svg class="meter-face" viewBox="0 0 120 78" aria-hidden="true">
-          <path d="M12 68 A52 52 0 0 1 108 68" fill="none" stroke="#3a4453" stroke-width="7"/>
-          <path d="M84 26 A52 52 0 0 1 108 68" fill="none" stroke="#ff2e4c" stroke-width="7"/>
-          <path d="M12 68 A52 52 0 0 1 36 26" fill="none" stroke="#00f0ff" stroke-width="7"/>
-          <g id="needle"><line x1="60" y1="68" x2="60" y2="22" stroke="#ffd23e" stroke-width="3.5" stroke-linecap="round"/></g>
-          <circle cx="60" cy="68" r="6" fill="#ffd23e"/>
-          <text x="14" y="76" class="meter-num">0</text>
-          <text x="98" y="76" class="meter-num">100</text>
-        </svg>
-        <div id="heat-value" class="heat-value">0% HEAT</div>
-        <div class="meter-note">3 CONSONANTS IN A ROW<br>SCORCHES A PEG</div>
+        <div id="heat-value" class="heat-value">0%</div>
+        <div class="heat-bar" aria-hidden="true">
+          <div class="heat-zone-red"></div>
+          <div id="heat-fill" class="heat-fill"></div>
+        </div>
+        <div class="meter-note">100% =<br>MELTDOWN</div>
       </div>
       <div class="legend">
-        <div class="legend-row"><span class="swatch vowel"></span>VOWEL = CONDUCTOR +2V, COOLS</div>
-        <div class="legend-row"><span class="swatch consonant"></span>CONSONANT = RESISTOR +1V, HEATS</div>
-        <div class="legend-row"><span class="swatch relay"></span>GOLD RELAY — WIRE ALL 3</div>
-        <div class="legend-row"><span class="swatch fuse"></span>BLOWN FUSE — BLOCKED</div>
+        <div class="legend-row"><span class="swatch vowel"></span>VOWEL +2V<br>COOLS −2%</div>
+        <div class="legend-row"><span class="swatch consonant"></span>CONSONANT +1V<br>HEATS +6%</div>
+        <div class="legend-row"><span class="swatch relay"></span>GOLD RELAY<br>WIRE ALL 3</div>
+        <div class="legend-row"><span class="swatch fuse"></span>BLOWN FUSE<br>BLOCKED</div>
       </div>
     </aside>
 
@@ -61,9 +62,8 @@
       <div class="terminal live-terminal"><span class="term-sign">+</span><span class="term-label">LIVE</span></div>
       <div class="pcb">
         <div id="board" class="board"></div>
-        <div id="floater" class="floater"></div>
       </div>
-      <div class="terminal ground-terminal" id="ground-terminal"><span class="term-sign">−</span><span class="term-label" id="ground-label">GROUND −</span></div>
+      <div class="terminal ground-terminal" id="ground-terminal"><span class="term-sign">−</span><span class="term-label" id="ground-label">GROUND</span></div>
     </section>
 
     <aside class="chassis-right">
@@ -71,10 +71,14 @@
       <div id="wire-log" class="wire-log"></div>
       <div class="goal-card">
         <div class="goal-title">GOAL</div>
-        <div class="goal-text">CONNECT <b>LIVE +</b> TO <b>GROUND −</b> THROUGH ALL <b>3 GOLD RELAYS</b> IN <b>6 WORDS</b>, BEFORE HEAT HITS 100%.</div>
+        <div class="goal-text">WIRE <b>LIVE +</b> TO <b>GROUND −</b> THROUGH ALL <b>3 RELAYS</b> IN <b>6 WORDS</b>.</div>
       </div>
     </aside>
   </main>
+
+  <div id="badge" class="badge info">TYPE A WORD, CLICK A LIVE PEG, PRESS ENTER TO SOLDER</div>
+
+  <div class="caption-bar">SOLDER WORDS TO CLOSE THE CIRCUIT — VOWELS COOL · CONSONANTS HEAT</div>
 
   <footer class="deck">
     <div class="tray">
@@ -84,42 +88,67 @@
     </div>
     <div class="deck-controls">
       <button type="button" id="dir-toggle" class="toggle-btn">ACROSS →</button>
-      <div class="toggle-note">TAB OR CLICK TO ROTATE</div>
+      <div class="deck-btn-row">
+        <button type="button" id="hint-btn" class="tool-btn hint-btn">HINT</button>
+        <button type="button" id="undo-btn" class="tool-btn undo-btn">UNDO</button>
+      </div>
     </div>
     <button type="button" id="solder-btn" class="solder-btn">SOLDER ⏎</button>
   </footer>
 
-  <div id="badge" class="badge"></div>
-
   <div id="howto-overlay" class="overlay">
-    <div class="howto-card">
+    <div class="howto-page">
       <div class="howto-title">⚡ HOW TO WIRE THE BOARD ⚡</div>
-      <div class="howto-cols">
-        <div class="howto-col">
-          <div class="howto-head">THE GOAL</div>
-          <p>Connect <b>LIVE (+)</b> on the left to <b>GROUND (−)</b> on the right, passing through all <b>3 Gold Relays</b>, in <b>6 words</b> or fewer.</p>
-          <div class="howto-head">BUILD A WIRE</div>
-          <p><b>TYPE</b> any 4–7 letter word. <b>CLICK</b> an energized peg to anchor it (your first word starts in the LIVE column). <b>TAB</b> rotates ACROSS / DOWN. <b>ENTER</b> or the <b>SOLDER</b> button lays the wire. Words may cross soldered letters that match.</p>
-        </div>
-        <div class="howto-col">
-          <div class="howto-head">CONDUCTIVITY — THE TWIST</div>
-          <p><span class="swatch vowel"></span> <b>VOWELS</b> are conductors: +2V, they cool the wire and love to branch.</p>
-          <p><span class="swatch consonant"></span> <b>CONSONANTS</b> are resistors: +1V, they add heat. <b>Three in a row scorches the third peg</b> — it stays bridged but can never anchor a new wire.</p>
-          <p><span class="swatch relay"></span> <b>GOLD RELAYS</b>: wire a letter through each one. A vowel on a relay earns +150 overcharge.</p>
-          <p><span class="swatch fuse"></span> <b>BLOWN FUSES</b> block wires. Route around them.</p>
-          <div class="howto-head">SCORING</div>
-          <p>1000 base · +250 per unused word · +150 per vowel-on-relay · −10 per 1% heat left. Heat 100% = meltdown. No words left = blackout.</p>
-        </div>
+      <div class="diagram-row">
+        <section class="diagram-panel cool">
+          <div class="diagram-head">VOWELS COOL THE WIRE</div>
+          <div class="mini-wire">
+            <span class="mini-peg vowel">A</span><span class="mini-link"></span>
+            <span class="mini-peg vowel">E</span><span class="mini-link"></span>
+            <span class="mini-peg vowel">I</span><span class="mini-link"></span>
+            <span class="mini-peg vowel">O</span><span class="mini-link"></span>
+            <span class="mini-peg vowel">U</span>
+          </div>
+          <div class="diagram-chips">
+            <span class="dchip cyan">+2V EACH</span>
+            <span class="dchip cyan">−2% HEAT EACH</span>
+          </div>
+          <p class="diagram-note">Vowels are conductors. They carry double current and pull heat out of the board.</p>
+        </section>
+        <section class="diagram-panel hot">
+          <div class="diagram-head">CONSONANTS HEAT — 3 IN A ROW SCORCHES</div>
+          <div class="mini-wire">
+            <span class="mini-peg consonant">S</span><span class="mini-link hot-link"></span>
+            <span class="mini-peg consonant">T</span><span class="mini-link hot-link"></span>
+            <span class="mini-peg scorched">R</span>
+          </div>
+          <div class="diagram-chips">
+            <span class="dchip amber">+1V EACH</span>
+            <span class="dchip amber">+6% HEAT EACH</span>
+            <span class="dchip red">3RD PEG SCORCHES +12%</span>
+          </div>
+          <p class="diagram-note">A scorched peg still bridges current, but it can never anchor a new word.</p>
+        </section>
       </div>
-      <button type="button" id="play-btn" class="play-btn">▶ PLAY</button>
+      <div class="rules-row">
+        <div class="rule-step"><span class="rule-num">1</span><span><b>TYPE</b> a 4–7 letter word. The first word starts in the LIVE column.</span></div>
+        <div class="rule-step"><span class="rule-num">2</span><span><b>CLICK</b> a live peg to anchor it. <b>TAB</b> rotates across / down.</span></div>
+        <div class="rule-step"><span class="rule-num">3</span><span><b>ENTER</b> solders. Reach GROUND through all 3 gold relays in 6 words.</span></div>
+      </div>
+      <div class="goal-bar">GOAL — WIRE LIVE → GROUND THROUGH ALL 3 GOLD RELAYS IN 6 WORDS · BEAT PAR (3 · 4 · 5 WORDS) FOR ★★★</div>
+      <div class="howto-foot">
+        <span class="score-line">SCORE: 1000 BASE · +250 PER UNUSED WORD · +150 VOWEL ON RELAY · −10 PER 1% HEAT · HINT + UNDO ON THE DECK</span>
+        <button type="button" id="play-btn" class="play-btn">▶ PLAY</button>
+      </div>
     </div>
   </div>
 
   <div id="end-overlay" class="overlay">
-    <div class="end-card">
+    <div class="end-page">
       <div id="end-title" class="end-title win">⚡ CIRCUIT COMPLETE ⚡</div>
       <div id="end-sub" class="end-sub"></div>
       <div id="end-rows" class="end-rows"></div>
+      <div id="ledger-rows" class="ledger-rows"></div>
       <div class="end-btns">
         <button type="button" id="next-btn" class="play-btn">NEXT BOARD →</button>
         <button type="button" id="replay-btn" class="chassis-btn big">REPLAY SEED</button>
